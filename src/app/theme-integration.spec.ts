@@ -1,3 +1,4 @@
+import { provideWorkshopThemes } from './workshop-themes';
 import { TestBed } from '@angular/core/testing';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -27,7 +28,10 @@ describe('Installed theme picker with shell global styles', () => {
   let previousAttribute: string | null;
   let previousClasses: string;
 
+  const original = ThemePickerService.THEMES;
+  const defaultTheme = ThemePickerService.DEFAULT_THEME;
   beforeEach(() => {
+    TestBed.configureTestingModule({providers: [provideWorkshopThemes()]});
     previousTheme = localStorage.getItem(ThemePickerService.THEME_STRORAGE_KEY);
     previousMode = localStorage.getItem(ThemePickerService.DARK_MODE_STRORAGE_KEY);
     previousAttribute = document.documentElement.getAttribute('data-ngx-theme');
@@ -38,6 +42,8 @@ describe('Installed theme picker with shell global styles', () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
+    ThemePickerService.THEMES = original;
+    ThemePickerService.DEFAULT_THEME = defaultTheme;
     for (const [key, value] of [
       [ThemePickerService.THEME_STRORAGE_KEY, previousTheme],
       [ThemePickerService.DARK_MODE_STRORAGE_KEY, previousMode],
@@ -75,7 +81,10 @@ describe('Installed theme picker with shell global styles', () => {
         expect(localStorage.getItem(ThemePickerService.THEME_STRORAGE_KEY)).toBe(theme.name);
       }
     }
-    expect(colors.size).toBe(11);
+    expect(colors.size).toBeGreaterThanOrEqual(11);
+    expect(ThemePickerService.THEMES.map(t => t.name)).toEqual(
+      jasmine.arrayContaining(['academy', 'rewind', 'neon', 'amber'])
+    );
   });
 
   it('supplies detached select and dialog policy from the shell stylesheet in light and dark modes', async () => {

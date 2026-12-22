@@ -16,15 +16,36 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router, withViewTransitions } from '@angular/router';
 import { provideAssetManager } from '@tmdjr/ngx-asset-manager';
 import { NGX_EDITORJS_OPTIONS } from '@tmdjr/ngx-editor-js2';
-import { NgxEditorJs2BlockquotesComponent } from '@tmdjr/ngx-editor-js2-blockquotes';
-import { NgxEditorJs2CodemirrorComponent } from '@tmdjr/ngx-editor-js2-codemirror';
-import { NgxEditorJs2ImageComponent } from '@tmdjr/ngx-editor-js2-image';
-import { NgxEditorJs2MermaidjsComponent } from '@tmdjr/ngx-editor-js2-mermaidjs';
-import { NgxEditorJs2MfeLoaderComponent } from '@tmdjr/ngx-editor-js2-mfe-loader';
-import { NgxEditorJs2PanelComponent } from '@tmdjr/ngx-editor-js2-panel';
-import { NgxEditorJs2PopQuizComponent } from '@tmdjr/ngx-editor-js2-pop-quiz';
+import {
+  NgxEditorJs2BlockquotesComponent,
+  NgxEditorJs2BlockquotesClientComponent,
+} from '@tmdjr/ngx-editor-js2-blockquotes';
+import {
+  NgxEditorJs2CodemirrorComponent,
+  NgxEditorJs2CodemirrorClientComponent,
+} from '@tmdjr/ngx-editor-js2-codemirror';
+import {
+  NgxEditorJs2ImageComponent,
+  NgxEditorJs2ImageClientComponent,
+} from '@tmdjr/ngx-editor-js2-image';
+import {
+  NgxEditorJs2MermaidjsComponent,
+  NgxEditorJs2MermaidjsClientComponent,
+} from '@tmdjr/ngx-editor-js2-mermaidjs';
+import {
+  NgxEditorJs2MfeLoaderComponent,
+  NgxEditorJs2MfeLoaderClientComponent,
+} from '@tmdjr/ngx-editor-js2-mfe-loader';
+import {
+  NgxEditorJs2PanelComponent,
+  NgxEditorJs2PanelClientComponent,
+} from '@tmdjr/ngx-editor-js2-panel';
+import {
+  NgxEditorJs2PopQuizComponent,
+  NgxEditorJs2PopQuizClientComponent,
+} from '@tmdjr/ngx-editor-js2-pop-quiz';
 import { provideLocalStorageBroker } from '@tmdjr/ngx-local-storage-client';
-import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
+import { provideWorkshopThemes } from './workshop-themes';
 import {
   authInterceptor,
   NGX_USER_METADATA_CONFIG,
@@ -55,9 +76,7 @@ function initializerFn() {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideAppInitializer(initializerFn),
-    provideAppInitializer(() => {
-      inject(ThemePickerService);
-    }),
+    provideWorkshopThemes(),
     provideAppInitializer(() => {
       inject(MatIconRegistry).setDefaultFontSetClass(
         'material-symbols-outlined',
@@ -101,6 +120,18 @@ export const appConfig: ApplicationConfig = {
     {
       provide: NGX_EDITORJS_OPTIONS,
       useValue: {
+        // Share the matching viewer without bundling a second set of plugins in the remote.
+        viewerClients: {
+          NgxEditorJs2BlockquotesComponent:
+            NgxEditorJs2BlockquotesClientComponent,
+          NgxEditorJs2CodemirrorComponent:
+            NgxEditorJs2CodemirrorClientComponent,
+          NgxEditorJs2ImageComponent: NgxEditorJs2ImageClientComponent,
+          NgxEditorJs2MermaidjsComponent: NgxEditorJs2MermaidjsClientComponent,
+          NgxEditorJs2MfeLoaderComponent: NgxEditorJs2MfeLoaderClientComponent,
+          NgxEditorJs2PanelComponent: NgxEditorJs2PanelClientComponent,
+          NgxEditorJs2PopQuizComponent: NgxEditorJs2PopQuizClientComponent,
+        },
         consumerSupportedBlocks: [
           {
             name: 'MermaidJs',
