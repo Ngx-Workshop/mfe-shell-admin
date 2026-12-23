@@ -1,14 +1,9 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, ViewportScroller } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import {
-  ActivatedRoute,
-  NavigationEnd,
-  Router,
-  RouterOutlet,
-} from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NgxUserMetadataService } from '@tmdjr/ngx-user-metadata';
 import { WorkshopLogger } from '@tmdjr/ngx-workshop-logger';
 import { combineLatest, filter, map } from 'rxjs';
@@ -147,17 +142,24 @@ export class App {
   });
 
   constructor() {
+    const viewport = inject(ViewportScroller);
+    let previousPath = this.router.url.split(/[?#]/)[0];
     this.router.events
       .pipe(
         takeUntilDestroyed(),
         filter((e): e is NavigationEnd => e instanceof NavigationEnd)
       )
-      .subscribe(() => {
-        // find deepest active route
-        let current = this.route.firstChild;
-        // while (current && current.firstChild) {
-        //   current = current.firstChild;
-        // }
+      .subscribe(({ urlAfterRedirects }) => {
+        // Catalog filters share a path. Only reset when entering a different authoring page.
+        const path = urlAfterRedirects.split(/[?#]/)[0];
+        if (
+          path !== previousPath &&
+          /^\/(document-editor|assessment-tests|coding-labs-editor)(\/|$)/.test(path)
+        ) {
+          viewport.scrollToPosition([0, 0]);
+        }
+        previousPath = path;
+        const current = this.route.firstChild;
         const overrides = current?.snapshot.data?.['structuralOverrides'];
         this.logger.info('App', {
           message: 'Settting structural overrides',
