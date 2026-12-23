@@ -67,6 +67,7 @@
               "extraWebpackConfig": "webpack.prod.config.js"
             },
             "development": {
+              "outputHashing": "all",
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true

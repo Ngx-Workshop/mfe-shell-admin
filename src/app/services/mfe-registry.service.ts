@@ -22,6 +22,9 @@ export class MfeRegistryService {
   localStorageBrokerService = inject(LocalStorageBrokerService);
   private readonly logger = inject(WorkshopLogger);
 
+  // Keep the same module identity across route changes within one shell session.
+  private readonly entryVersion = Date.now().toString(36);
+
   remotes = new BehaviorSubject<MfeRemoteDto[]>([]);
   remotes$ = this.remotes.asObservable();
 
@@ -65,7 +68,20 @@ export class MfeRegistryService {
     const updatedRemotes = remotes.map((remote) => {
       const localStorageKey = `mfe-remotes:${remote._id}`;
       const remoteEntryUrl = localStorage.getItem(localStorageKey);
-      return remoteEntryUrl ? { ...remote, remoteEntryUrl } : remote;
+      if (remoteEntryUrl) return { ...remote, remoteEntryUrl };
+
+      // Each deployment retires old chunks. Refresh the unversioned manifest once
+      // per page load, leaving pinned URLs and local development overrides intact.
+      const entry = remote.remoteEntryUrl;
+      if (
+        entry?.startsWith('https://beta.ngx-workshop.io/remotes/') &&
+        entry.endsWith('/remoteEntry.js') &&
+        (remote.structuralSubType === 'header' ||
+          ['document-editor', 'assessment-tests', 'coding-labs-editor'].includes(toSlug(remote.name)))
+      ) {
+        return { ...remote, remoteEntryUrl: `${entry}?v=${this.entryVersion}` };
+      }
+      return remote;
     });
     return updatedRemotes;
   }
