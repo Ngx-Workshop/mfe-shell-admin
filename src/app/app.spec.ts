@@ -28,8 +28,12 @@ describe('Admin authoring navigation', () => {
     navigate('/coding-labs-editor/coding-labs/id/editor');
     navigate('/document-editor/angular/workshop-list');
     navigate('/assessment-tests');
+    navigate('/ai-publisher/overview');
+    navigate('/ai-publisher/new');
+    navigate('/ai-publisher/new?draft=abc');
+    navigate('/ai-publisher/requests/abc');
     navigate('/admin-dashboard');
-    expect(scrollToPosition).toHaveBeenCalledTimes(4);
+    expect(scrollToPosition).toHaveBeenCalledTimes(7);
     expect(scrollToPosition).toHaveBeenCalledWith([0, 0]);
   });
 });

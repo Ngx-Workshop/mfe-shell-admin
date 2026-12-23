@@ -77,7 +77,9 @@ export class MfeRegistryService {
         entry?.startsWith('https://beta.ngx-workshop.io/remotes/') &&
         entry.endsWith('/remoteEntry.js') &&
         (remote.structuralSubType === 'header' ||
-          ['document-editor', 'assessment-tests', 'coding-labs-editor'].includes(toSlug(remote.name)))
+          ['document-editor', 'assessment-tests', 'coding-labs-editor', 'ai-publisher'].includes(
+            toSlug(remote.name)
+          ))
       ) {
         return { ...remote, remoteEntryUrl: `${entry}?v=${this.entryVersion}` };
       }

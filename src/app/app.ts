@@ -154,7 +154,7 @@ export class App {
         const path = urlAfterRedirects.split(/[?#]/)[0];
         if (
           path !== previousPath &&
-          /^\/(document-editor|assessment-tests|coding-labs-editor)(\/|$)/.test(path)
+          /^\/(document-editor|assessment-tests|coding-labs-editor|ai-publisher)(\/|$)/.test(path)
         ) {
           viewport.scrollToPosition([0, 0]);
         }
