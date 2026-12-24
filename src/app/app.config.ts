@@ -5,13 +5,17 @@ import {
 } from '@angular/common/http';
 import {
   ApplicationConfig,
+  importProvidersFrom,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconRegistry } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router, withViewTransitions } from '@angular/router';
 import { provideAssetManager } from '@tmdjr/ngx-asset-manager';
@@ -75,6 +79,9 @@ function initializerFn() {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Load the Material entry points together before remotes start so fields
+    // and controls share the same MatFormFieldControl token across bundles.
+    importProvidersFrom(MatFormFieldModule, MatInputModule, MatSelectModule),
     provideAppInitializer(initializerFn),
     provideWorkshopThemes(),
     provideAppInitializer(() => {
